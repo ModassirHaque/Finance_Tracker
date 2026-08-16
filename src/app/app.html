@@ -1,0 +1,4 @@
+<router-outlet></router-outlet>
+@if (authService.isLoggedIn$ | async) {
+  <app-bot></app-bot>
+}

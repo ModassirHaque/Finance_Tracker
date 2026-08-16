@@ -1,0 +1,286 @@
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="app-main">
+    <app-navbar></app-navbar>
+
+    <main class="app-content">
+      <!-- Title & Breadcrumb Header -->
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+          <small class="text-muted fs-8">Dashboard / Transactions</small>
+          <h3 class="fw-extrabold text-dark m-0 tracking-tight">Transactions</h3>
+        </div>
+
+        <button (click)="openAddModal()" class="btn btn-primary-gradient fs-7 px-3.5 py-2">
+          <i class="bi bi-plus-lg"></i> Add Transaction
+        </button>
+      </div>
+
+      <!-- Filters & Toolbar Card -->
+      <div class="card-custom p-3.5 mb-4">
+        <div class="row g-2.5 align-items-center">
+          <!-- Search input with debouncing -->
+          <div class="col-12 col-md-4">
+            <div class="search-input-wrapper w-100">
+              <i class="bi bi-search"></i>
+              <input
+                type="text"
+                class="form-control form-control-custom"
+                placeholder="Search description, merchant, category, amount..."
+                [ngModel]="searchQuery"
+                (ngModelChange)="onSearchInput($event)"
+              />
+            </div>
+          </div>
+
+          <!-- All Categories filter -->
+          <div class="col-6 col-lg-3">
+            <select class="form-select form-control-custom fs-7" [(ngModel)]="selectedCategory" (change)="applyFilters()">
+              <option value="ALL">All Categories</option>
+              @for (cat of categories; track cat.id) {
+                <option [value]="cat.name">{{ cat.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- All Types filter -->
+          <div class="col-6 col-lg-2">
+            <select class="form-select form-control-custom fs-7" [(ngModel)]="selectedType" (change)="applyFilters()">
+              <option value="ALL">All Types</option>
+              <option value="INCOME">Income</option>
+              <option value="EXPENSE">Expense</option>
+            </select>
+          </div>
+
+          <!-- Items per page & Reset -->
+          <div class="col-12 col-lg-3 d-flex align-items-center justify-content-between justify-content-lg-end gap-2">
+            <div class="d-flex align-items-center gap-1.5 fs-7 text-muted">
+              <span>Show:</span>
+              <select class="form-select form-select-sm form-control-custom fs-7" style="width: 70px;" [(ngModel)]="pageSize" (change)="applyFilters()">
+                <option [ngValue]="5">5</option>
+                <option [ngValue]="10">10</option>
+                <option [ngValue]="20">20</option>
+                <option [ngValue]="50">50</option>
+              </select>
+            </div>
+
+            <button (click)="resetFilters()" class="btn btn-soft fs-7 py-1.5 px-3 text-nowrap" title="Reset all filters">
+              <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Advanced Date & Amount Filters Expansion Row -->
+        <div class="row g-2.5 align-items-center mt-2 pt-2.5 border-top">
+          <!-- Start Date -->
+          <div class="col-6 col-md-3">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-light text-muted fs-8">From</span>
+              <input type="date" class="form-control form-control-custom fs-8" [(ngModel)]="startDate" (change)="applyFilters()">
+            </div>
+          </div>
+
+          <!-- End Date -->
+          <div class="col-6 col-md-3">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-light text-muted fs-8">To</span>
+              <input type="date" class="form-control form-control-custom fs-8" [(ngModel)]="endDate" (change)="applyFilters()">
+            </div>
+          </div>
+
+          <!-- Min Amount -->
+          <div class="col-6 col-md-3">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-light text-muted fs-8">Min ₹</span>
+              <input type="number" step="10" placeholder="0" class="form-control form-control-custom fs-8" [(ngModel)]="minAmount" (input)="applyFilters()">
+            </div>
+          </div>
+
+          <!-- Max Amount -->
+          <div class="col-6 col-md-3">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-light text-muted fs-8">Max ₹</span>
+              <input type="number" step="10" placeholder="Any" class="form-control form-control-custom fs-8" [(ngModel)]="maxAmount" (input)="applyFilters()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transactions Data Table Card -->
+      <div class="card-custom p-0 overflow-hidden mb-4">
+        <div class="table-responsive">
+          <table class="table table-custom align-middle mb-0">
+            <thead>
+              <tr>
+                <th width="140" class="cursor-pointer select-none" (click)="setSort('date')">
+                  Date
+                  <i class="bi fs-8 ms-1 {{ sortBy === 'date' ? (sortOrder === 'asc' ? 'bi-sort-up' : 'bi-sort-down') : 'bi-arrow-down-up opacity-25' }}"></i>
+                </th>
+                <th class="cursor-pointer select-none" (click)="setSort('title')">
+                  Description / Title
+                  <i class="bi fs-8 ms-1 {{ sortBy === 'title' ? (sortOrder === 'asc' ? 'bi-sort-alpha-up' : 'bi-sort-alpha-down') : 'bi-arrow-down-up opacity-25' }}"></i>
+                </th>
+                <th>Category</th>
+                <th width="120">Type</th>
+                <th width="140" class="text-end cursor-pointer select-none" (click)="setSort('amount')">
+                  Amount
+                  <i class="bi fs-8 ms-1 {{ sortBy === 'amount' ? (sortOrder === 'asc' ? 'bi-sort-numeric-up' : 'bi-sort-numeric-down') : 'bi-arrow-down-up opacity-25' }}"></i>
+                </th>
+                <th width="100" class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (tx of paginatedTransactions; track tx.id) {
+                <tr>
+                  <td class="text-muted fs-7">{{ tx.transactionDate }}</td>
+                  <td>
+                    <div class="fw-bold text-dark fs-7">{{ tx.title }}</div>
+                    @if (tx.description) {
+                      <small class="text-muted fs-8 d-block">{{ tx.description }}</small>
+                    }
+                  </td>
+                  <td>
+                    <span class="badge bg-light text-dark border fs-8 rounded-pill px-2.5 py-1 fw-semibold">
+                      {{ tx.categoryName }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge badge-soft {{ tx.type === 'INCOME' ? 'badge-income' : 'badge-expense' }}">
+                      {{ tx.type }}
+                    </span>
+                  </td>
+                  <td class="text-end fw-extrabold fs-7">
+                    <span [class.text-success]="tx.amount > 0" [class.text-danger]="tx.amount < 0">
+                      {{ tx.amount > 0 ? '+' : '' }}₹ {{ Math.abs(tx.amount) | number:'1.2-2' }}
+                    </span>
+                  </td>
+                  <td class="text-center">
+                    <div class="d-flex align-items-center justify-content-center gap-1">
+                      <button (click)="editTransaction(tx)" class="btn btn-sm btn-icon text-primary rounded-circle p-1" title="Edit">
+                        <i class="bi bi-pencil-square fs-6"></i>
+                      </button>
+                      <button (click)="deleteTransaction(tx.id)" class="btn btn-sm btn-icon text-danger rounded-circle p-1" title="Delete">
+                        <i class="bi bi-trash fs-6"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="text-center py-5 text-muted fs-7">
+                    <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
+                    No transactions found matching your filter criteria
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Table Footer Interactive Pagination -->
+        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between p-3 px-4 border-top bg-surface fs-7">
+          <span class="text-muted mb-2 mb-sm-0">
+            Showing {{ startIndex }} to {{ endIndex }} of {{ filteredTransactions.length }} results
+          </span>
+
+          @if (totalPages > 1) {
+            <nav>
+              <ul class="pagination pagination-sm m-0 gap-1">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <button class="page-link rounded-2" (click)="setPage(currentPage - 1)">&laquo;</button>
+                </li>
+                @for (p of [].constructor(totalPages); track $index) {
+                  <li class="page-item" [class.active]="currentPage === ($index + 1)">
+                    <button class="page-link rounded-2" (click)="setPage($index + 1)">{{ $index + 1 }}</button>
+                  </li>
+                }
+                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                  <button class="page-link rounded-2" (click)="setPage(currentPage + 1)">&raquo;</button>
+                </li>
+              </ul>
+            </nav>
+          }
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Add/Edit Transaction Modal Dialog -->
+<div class="modal-backdrop-custom" [class.show]="showModal" (click)="closeModal()">
+  <div class="modal-dialog-custom p-4" (click)="$event.stopPropagation()">
+    <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+      <h5 class="fw-bold text-dark m-0">{{ isEditMode ? 'Update Transaction' : 'Add New Transaction' }}</h5>
+      <button (click)="closeModal()" class="btn-close" type="button"></button>
+    </div>
+
+    <form [formGroup]="transactionForm" (ngSubmit)="saveTransaction()">
+      <div class="row g-3 mb-4">
+        <!-- Title -->
+        <div class="col-12">
+          <label class="form-label fs-7 fw-semibold">Title / Merchant</label>
+          <input type="text" class="form-control form-control-custom" placeholder="e.g. Starbucks Coffee" formControlName="title">
+        </div>
+
+        <!-- Amount -->
+        <div class="col-6">
+          <label class="form-label fs-7 fw-semibold">Amount (₹)</label>
+          <input type="number" step="0.01" class="form-control form-control-custom" placeholder="0.00" formControlName="amount">
+        </div>
+
+        <!-- Type -->
+        <div class="col-6">
+          <label class="form-label fs-7 fw-semibold">Type</label>
+          <select class="form-select form-control-custom" formControlName="type">
+            <option value="EXPENSE">Expense</option>
+            <option value="INCOME">Income</option>
+          </select>
+        </div>
+
+        <!-- Category -->
+        <div class="col-6">
+          <label class="form-label fs-7 fw-semibold">Category</label>
+          <select class="form-select form-control-custom" formControlName="categoryId">
+            <option [value]="null" disabled>Select Category</option>
+            @for (cat of categories; track cat.id) {
+              <option [value]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Transaction Date -->
+        <div class="col-6">
+          <label class="form-label fs-7 fw-semibold">Date</label>
+          <input type="date" class="form-control form-control-custom" formControlName="transactionDate">
+        </div>
+
+        <!-- Payment Method -->
+        <div class="col-6">
+          <label class="form-label fs-7 fw-semibold">Payment Method</label>
+          <select class="form-select form-control-custom" formControlName="paymentMethod">
+            <option value="CREDIT_CARD">Credit Card</option>
+            <option value="DEBIT_CARD">Debit Card</option>
+            <option value="UPI">UPI</option>
+            <option value="NET_BANKING">Net Banking</option>
+            <option value="CASH">Cash</option>
+            <option value="WALLET">Wallet</option>
+          </select>
+        </div>
+
+        <!-- Description -->
+        <div class="col-12">
+          <label class="form-label fs-7 fw-semibold">Notes / Description</label>
+          <textarea class="form-control form-control-custom" rows="2" placeholder="Optional details..." formControlName="description"></textarea>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" (click)="closeModal()" class="btn btn-soft fs-7">Cancel</button>
+        <button type="submit" class="btn btn-primary-gradient fs-7">
+          {{ isEditMode ? 'Save Changes' : 'Create Transaction' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

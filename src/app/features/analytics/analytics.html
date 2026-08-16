@@ -1,0 +1,143 @@
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="app-main">
+    <app-navbar></app-navbar>
+
+    <main class="app-content">
+      <!-- Header -->
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+          <small class="text-muted fs-8">Dashboard / Analytics</small>
+          <h3 class="fw-extrabold text-dark m-0 tracking-tight">Analytics</h3>
+        </div>
+
+        <div class="d-flex align-items-center gap-2.5">
+          <button class="btn btn-soft d-flex align-items-center gap-2 fs-7">
+            <i class="bi bi-calendar3"></i> This Month
+          </button>
+          <button class="btn btn-soft d-flex align-items-center gap-2 fs-7">
+            <i class="bi bi-download"></i> Export
+          </button>
+        </div>
+      </div>
+
+      <!-- Top Metrics Row -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card">
+            <div>
+              <div class="stat-title">Total Income</div>
+              <div class="stat-value">₹ {{ analyticsData.totalIncome | number:'1.2-2' }}</div>
+            </div>
+            <div><span class="stat-badge up"><i class="bi bi-arrow-up-short"></i> +8.2%</span></div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card">
+            <div>
+              <div class="stat-title">Total Expense</div>
+              <div class="stat-value">₹ {{ analyticsData.totalExpense | number:'1.2-2' }}</div>
+            </div>
+            <div><span class="stat-badge down"><i class="bi bi-arrow-up-short"></i> +3.1%</span></div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card">
+            <div>
+              <div class="stat-title">Net Savings</div>
+              <div class="stat-value">₹ {{ analyticsData.netSavings | number:'1.2-2' }}</div>
+            </div>
+            <div><span class="stat-badge up"><i class="bi bi-arrow-up-short"></i> +15.2%</span></div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card">
+            <div>
+              <div class="stat-title">Savings Rate</div>
+              <div class="stat-value">{{ analyticsData.savingsRate }}%</div>
+            </div>
+            <div><span class="stat-badge purple"><i class="bi bi-arrow-up-short"></i> +9.5%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="row g-3 mb-4">
+        <!-- Monthly Trend Chart -->
+        <div class="col-12 col-lg-7">
+          <div class="card-custom h-100 d-flex flex-column">
+            <h6 class="fw-bold text-dark mb-3">Monthly Trend</h6>
+            <div class="flex-grow-1 position-relative" style="min-height: 240px;">
+              <canvas #monthlyTrendCanvas></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spending by Category -->
+        <div class="col-12 col-lg-5">
+          <div class="card-custom h-100 d-flex flex-column">
+            <h6 class="fw-bold text-dark mb-3">Spending by Category</h6>
+            <div class="row align-items-center flex-grow-1">
+              <div class="col-6 position-relative" style="height: 200px;">
+                <canvas #spendingCategoryCanvas></canvas>
+              </div>
+              <div class="col-6">
+                <div class="d-flex flex-column gap-2 fs-8">
+                  @for (cat of categoryBreakdown; track cat.name) {
+                    <div class="d-flex align-items-center justify-content-between">
+                      <span class="d-flex align-items-center gap-1.5 text-secondary">
+                        <span class="rounded-circle d-inline-block" [style.background-color]="cat.color" style="width: 8px; height: 8px;"></span>
+                        {{ cat.name }}
+                      </span>
+                      <span class="fw-bold text-dark">{{ cat.percentage }}%</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spending Insights Grid -->
+      <div class="row g-3">
+        <div class="col-12 col-sm-6 col-lg-3">
+          <div class="card-custom">
+            <small class="text-muted fs-8 d-block mb-1">Highest Expense</small>
+            <div class="fw-extrabold text-dark fs-5">₹ {{ analyticsData.highestExpense.amount | number:'1.2-2' }}</div>
+            <div class="fs-7 text-secondary mt-1">{{ analyticsData.highestExpense.title }}</div>
+            <small class="text-muted fs-8">{{ analyticsData.highestExpense.date }}</small>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+          <div class="card-custom">
+            <small class="text-muted fs-8 d-block mb-1">Most Expense Category</small>
+            <div class="fw-extrabold text-dark fs-5">{{ analyticsData.mostExpenseCategory.name }}</div>
+            <div class="fs-7 text-primary fw-bold mt-1">{{ analyticsData.mostExpenseCategory.percent }}% of total spending</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+          <div class="card-custom">
+            <small class="text-muted fs-8 d-block mb-1">Average Daily Expense</small>
+            <div class="fw-extrabold text-dark fs-5">₹ {{ analyticsData.avgDailyExpense | number:'1.2-2' }}</div>
+            <div class="fs-8 text-success fw-bold mt-1"><i class="bi bi-arrow-up-short"></i> +5.8% from last month</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+          <div class="card-custom">
+            <small class="text-muted fs-8 d-block mb-1">Total Transactions</small>
+            <div class="fw-extrabold text-dark fs-5">{{ analyticsData.totalTransactions }}</div>
+            <div class="fs-8 text-primary fw-bold mt-1"><i class="bi bi-plus-lg"></i> +8 from last month</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

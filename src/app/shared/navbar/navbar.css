@@ -1,0 +1,14 @@
+.app-topbar {
+  background: #FFFFFF;
+  border-bottom: 1px solid #E2E8F0;
+  height: 72px;
+  padding: 0 1.75rem;
+}
+
+.btn-icon:hover {
+  background: #E2E8F0 !important;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}

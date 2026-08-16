@@ -1,0 +1,25 @@
+.login-wrapper {
+  min-height: 100vh;
+}
+
+.left-banner {
+  background: linear-gradient(135deg, #4338CA 0%, #4F46E5 50%, #6366F1 100%);
+}
+
+.banner-overlay {
+  position: absolute;
+  top: -20%;
+  left: -20%;
+  width: 140%;
+  height: 140%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.brand-logo-circle {
+  width: 44px;
+  height: 44px;
+}
+
+.fs-7 { font-size: 0.8125rem; }
+.fs-8 { font-size: 0.75rem; }

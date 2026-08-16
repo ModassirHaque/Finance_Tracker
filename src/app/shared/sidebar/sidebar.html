@@ -1,0 +1,60 @@
+<!-- Mobile Backdrop Overlay -->
+<div class="sidebar-overlay d-lg-none" (click)="closeMobileSidebar()"></div>
+
+<div class="sidebar-header ps-4 pe-3 pt-4 pb-3 d-flex align-items-center justify-content-between">
+  <div class="d-flex align-items-center gap-3">
+    <div class="brand-icon d-flex align-items-center justify-content-center text-white rounded-3 shadow-sm ms-1" style="width: 38px; height: 38px; background: var(--primary-gradient);">
+      <i class="bi bi-wallet2 fs-5"></i>
+    </div>
+    <div>
+      <h5 class="fw-bold m-0 text-dark tracking-tight fs-6">Smart Finance</h5>
+      <small class="text-muted fw-semibold" style="font-size: 0.725rem;">Tracker</small>
+    </div>
+  </div>
+
+  <!-- Close X button on mobile -->
+  <button (click)="closeMobileSidebar()" class="btn btn-icon d-lg-none text-muted p-1" title="Close Menu">
+    <i class="bi bi-x-lg fs-5"></i>
+  </button>
+</div>
+
+<div class="sidebar-nav px-3 flex-grow-1 overflow-y-auto">
+  <div class="nav-section-title px-2 mb-2 text-uppercase text-muted fw-bold" style="font-size: 0.675rem; letter-spacing: 0.08em;">
+    Main Menu
+  </div>
+
+  <nav class="nav flex-column gap-1.5">
+    @for (item of navItems; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        (click)="closeMobileSidebar()"
+        class="nav-link d-flex align-items-center px-3 py-2.5 rounded-3 text-secondary fw-semibold transition-all"
+      >
+        <i class="bi {{ item.icon }} fs-5 nav-icon me-3"></i>
+        <span style="font-size: 0.875rem;">{{ item.label }}</span>
+      </a>
+    }
+
+    <!-- AI Bot Assistant Nav Button -->
+    <a
+      href="javascript:void(0)"
+      (click)="openBot()"
+      class="nav-link d-flex align-items-center justify-content-between px-3 py-2.5 rounded-3 fw-bold text-primary transition-all mt-1"
+      style="background: rgba(99, 102, 241, 0.08);"
+    >
+      <div class="d-flex align-items-center">
+        <i class="bi bi-robot fs-5 nav-icon me-3 text-primary"></i>
+        <span style="font-size: 0.875rem;">AI Assistant</span>
+      </div>
+      <span class="badge bg-primary text-white rounded-pill fs-8">Finny</span>
+    </a>
+  </nav>
+</div>
+
+<div class="sidebar-footer p-3 border-top">
+  <button (click)="logout()" class="btn btn-logout w-100 d-flex align-items-center px-3 py-2.5 rounded-3 text-danger fw-semibold">
+    <i class="bi bi-box-arrow-right fs-5 me-3"></i>
+    <span style="font-size: 0.875rem;">Logout</span>
+  </button>
+</div>
