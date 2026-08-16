@@ -1,0 +1,68 @@
+<header class="app-topbar shadow-xs">
+  <div class="d-flex align-items-center gap-2">
+    <!-- Mobile Hamburger Toggle Button -->
+    <button
+      type="button"
+      class="btn btn-icon d-lg-none text-dark p-1 border-0 bg-transparent"
+      (click)="toggleMobileSidebar()"
+      title="Toggle Navigation Menu"
+    >
+      <i class="bi bi-list fs-3 text-dark"></i>
+    </button>
+
+    <!-- Search Input Trigger -->
+    <div class="search-input-wrapper cursor-pointer" (click)="openSearch()">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        class="form-control form-control-custom cursor-pointer"
+        placeholder="Search... (Ctrl+K)"
+        readonly
+        style="height: 40px; font-size: 0.875rem;"
+      >
+    </div>
+  </div>
+
+  <!-- Right Actions -->
+  <div class="d-flex align-items-center gap-2.5">
+    <!-- Notification Bell -->
+    <div class="position-relative cursor-pointer">
+      <button
+        class="btn btn-icon rounded-circle d-flex align-items-center justify-content-center"
+        style="width: 38px; height: 38px; background: #F1F5F9; border: none;"
+        (click)="clearNotifications()"
+        title="Notifications"
+      >
+        <i class="bi bi-bell text-secondary fs-5"></i>
+        @if (unreadNotifications > 0) {
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem; border: 2px solid #FFFFFF;">
+            {{ unreadNotifications }}
+          </span>
+        }
+      </button>
+    </div>
+
+    <!-- Divider -->
+    <div class="vr d-none d-sm-block" style="height: 24px; color: #CBD5E1;"></div>
+
+    <!-- User Profile Dropdown -->
+    <div class="d-flex align-items-center gap-2 cursor-pointer" routerLink="/profile">
+      @if (currentUser?.avatarUrl) {
+        <img [src]="currentUser?.avatarUrl" alt="Avatar" class="rounded-circle object-fit-cover shadow-xs border" width="36" height="36">
+      } @else {
+        <div class="user-avatar-badge rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center shadow-xs" style="width: 36px; height: 36px; font-size: 0.85rem;">
+          {{ userInitials }}
+        </div>
+      }
+
+      <div class="d-none d-md-block text-start">
+        <div class="fw-bold text-dark lh-1" style="font-size: 0.85rem;">{{ currentUser?.fullName || 'John Doe' }}</div>
+        <small class="text-muted" style="font-size: 0.7rem;">{{ currentUser?.email || 'john.doe@example.com' }}</small>
+      </div>
+      <i class="bi bi-chevron-down text-muted fs-6 d-none d-sm-inline ms-0.5"></i>
+    </div>
+  </div>
+</header>
+
+<!-- Global Spotlight Search Modal -->
+<app-global-search #globalSearchModal></app-global-search>

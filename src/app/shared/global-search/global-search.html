@@ -1,0 +1,106 @@
+@if (isOpen()) {
+  <div class="search-backdrop" (click)="close()">
+    <div class="search-modal" (click)="$event.stopPropagation()">
+      <!-- Search Bar Input Header -->
+      <div class="search-modal-header d-flex align-items-center px-3.5 py-3 border-bottom">
+        <i class="bi bi-search text-primary fs-5 me-2.5"></i>
+        <input
+          type="text"
+          class="form-control border-0 shadow-none bg-transparent fs-6"
+          placeholder="Search pages, transactions, categories, budgets... (Ctrl+K)"
+          [ngModel]="query()"
+          (ngModelChange)="query.set($event)"
+          autoFocus
+        >
+        <span class="badge bg-light text-muted border px-2 py-1 fs-8 rounded">ESC</span>
+      </div>
+
+      <!-- Search Modal Body Results -->
+      <div class="search-modal-body p-3 overflow-y-auto" style="max-height: 480px;">
+        @if (!hasResults()) {
+          <div class="text-center py-4 text-muted fs-7">
+            <i class="bi bi-search fs-2 mb-2 d-block opacity-50"></i>
+            No results found matching "{{ query() }}"
+          </div>
+        }
+
+        <!-- Navigation Links -->
+        @if (filteredNav().length > 0) {
+          <div class="search-section-label text-uppercase text-muted fw-bold fs-8 mb-2 px-2">Navigation</div>
+          <div class="list-group list-group-flush mb-3">
+            @for (nav of filteredNav(); track nav.route) {
+              <div
+                class="list-group-item list-group-item-action d-flex align-items-center justify-content-between rounded-3 border-0 py-2 px-2.5 cursor-pointer hover-bg-light"
+                (click)="navigateTo(nav.route)"
+              >
+                <div class="d-flex align-items-center gap-2.5">
+                  <div class="icon-circle bg-primary-light text-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+                    <i class="bi {{ nav.icon }} fs-6"></i>
+                  </div>
+                  <div>
+                    <div class="fw-bold text-dark fs-7">{{ nav.name }}</div>
+                    <small class="text-muted fs-8">{{ nav.description }}</small>
+                  </div>
+                </div>
+                <i class="bi bi-arrow-right text-muted fs-7"></i>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Transactions Results -->
+        @if (filteredTransactions().length > 0) {
+          <div class="search-section-label text-uppercase text-muted fw-bold fs-8 mb-2 px-2">Transactions</div>
+          <div class="list-group list-group-flush mb-3">
+            @for (tx of filteredTransactions(); track tx.id) {
+              <div
+                class="list-group-item list-group-item-action d-flex align-items-center justify-content-between rounded-3 border-0 py-2 px-2.5 cursor-pointer hover-bg-light"
+                (click)="navigateTo('/transactions')"
+              >
+                <div>
+                  <div class="fw-bold text-dark fs-7">{{ tx.title }}</div>
+                  <small class="text-muted fs-8">{{ tx.categoryName }} &bull; {{ tx.transactionDate }}</small>
+                </div>
+                <span class="fw-bold fs-7 {{ tx.amount < 0 ? 'text-danger' : 'text-success' }}">
+                  {{ tx.amount < 0 ? '-' : '+' }}₹ {{ Math.abs(tx.amount) | number:'1.2-2' }}
+                </span>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Categories Results -->
+        @if (filteredCategories().length > 0) {
+          <div class="search-section-label text-uppercase text-muted fw-bold fs-8 mb-2 px-2">Categories</div>
+          <div class="d-flex flex-wrap gap-2 mb-3 px-2">
+            @for (cat of filteredCategories(); track cat.id) {
+              <span
+                class="badge border text-dark bg-white shadow-xs p-2 rounded-3 cursor-pointer d-flex align-items-center gap-1.5"
+                (click)="navigateTo('/categories')"
+              >
+                <span class="dot rounded-circle" [style.background-color]="cat.color || '#4F46E5'" style="width: 8px; height: 8px;"></span>
+                {{ cat.name }} ({{ cat.type }})
+              </span>
+            }
+          </div>
+        }
+
+        <!-- Budgets Results -->
+        @if (filteredBudgets().length > 0) {
+          <div class="search-section-label text-uppercase text-muted fw-bold fs-8 mb-2 px-2">Budgets</div>
+          <div class="list-group list-group-flush">
+            @for (b of filteredBudgets(); track b.id) {
+              <div
+                class="list-group-item list-group-item-action d-flex align-items-center justify-content-between rounded-3 border-0 py-2 px-2.5 cursor-pointer hover-bg-light"
+                (click)="navigateTo('/budgets')"
+              >
+                <div class="fw-bold text-dark fs-7">{{ b.name || b.categoryName }}</div>
+                <small class="badge bg-soft-primary text-primary border">Limit: ₹ {{ b.amount | number:'1.0-0' }}</small>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,31 @@
+.nav-link {
+  color: #64748B;
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-link:hover {
+  background-color: #F8FAFC;
+  color: #4F46E5;
+}
+
+.nav-link.active {
+  background-color: #EEF2FF;
+  color: #4F46E5;
+  font-weight: 700 !important;
+}
+
+.nav-link.active .nav-icon {
+  color: #4F46E5;
+}
+
+.btn-logout {
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.btn-logout:hover {
+  background: #FEF2F2;
+  border-color: #FECACA;
+}

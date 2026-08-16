@@ -1,0 +1,181 @@
+<div class="login-wrapper">
+  <div class="container-fluid p-0 h-100">
+    <div class="row g-0 h-100 min-vh-100">
+      <!-- Left Hero Banner -->
+      <div class="col-lg-6 left-banner d-none d-lg-flex flex-column justify-content-between p-5 text-white position-relative overflow-hidden">
+        <div class="banner-overlay"></div>
+
+        <div class="d-flex align-items-center gap-3 z-1">
+          <div class="brand-logo-circle d-flex align-items-center justify-content-center bg-white text-primary rounded-3 shadow">
+            <i class="bi bi-wallet2 fs-4"></i>
+          </div>
+          <span class="fs-4 fw-bold tracking-tight">Smart Finance Tracker</span>
+        </div>
+
+        <div class="hero-content z-1 my-auto max-w-md">
+          <h1 class="display-5 fw-extrabold mb-3 leading-tight">
+            Create your account & take control of your wealth.
+          </h1>
+          <p class="fs-6 opacity-90 fw-normal">
+            Join thousands of users organizing transactions, setting monthly budgets, and tracking analytics in one unified dashboard.
+          </p>
+        </div>
+
+        <div class="z-1 opacity-75 fs-7">
+          © 2026 Smart Finance Tracker Inc. All rights reserved.
+        </div>
+      </div>
+
+      <!-- Right Form Panel -->
+      <div class="col-lg-6 d-flex align-items-center justify-content-center p-4 p-sm-5 bg-surface">
+        <div class="auth-card p-4 p-sm-5 bg-white rounded-4 shadow-md w-100" style="max-width: 440px;">
+          <div class="text-center mb-4">
+            <h2 class="fw-extrabold text-dark mb-1 fs-3">Get Started Now</h2>
+            <p class="text-muted fs-6 mb-0">Create your free Smart Finance account</p>
+          </div>
+
+          <!-- Error Alert -->
+          @if (errorMessage) {
+            <div class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 rounded-3 fs-7 mb-3">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span>{{ errorMessage }}</span>
+            </div>
+          }
+
+          <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+            <!-- Full Name -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold text-secondary fs-7 mb-1">Full Name</label>
+              <input type="text" class="form-control form-control-custom" placeholder="John Doe" formControlName="fullName" />
+              @if (registerForm.get('fullName')?.touched && registerForm.get('fullName')?.invalid) {
+                <small class="text-danger fs-8 mt-1 d-block">Full name is required</small>
+              }
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold text-secondary fs-7 mb-1">Email Address</label>
+              <input type="email" class="form-control form-control-custom" placeholder="john.doe@example.com" formControlName="email" />
+              @if (registerForm.get('email')?.touched && registerForm.get('email')?.invalid) {
+                <small class="text-danger fs-8 mt-1 d-block">Please enter a valid email address</small>
+              }
+            </div>
+
+            <!-- Password -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold text-secondary fs-7 mb-1">Password</label>
+              <input type="password" class="form-control form-control-custom" placeholder="Minimum 6 characters" formControlName="password" />
+              @if (registerForm.get('password')?.touched && registerForm.get('password')?.invalid) {
+                <small class="text-danger fs-8 mt-1 d-block">Password must be at least 6 characters</small>
+              }
+            </div>
+
+            <button type="submit" class="btn btn-primary-gradient w-100 py-2.5 fs-6" [disabled]="loading">
+              @if (loading) {
+                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                Creating Account...
+              } @else {
+                Create Account
+              }
+            </button>
+          </form>
+
+          <!-- Divider -->
+          <div class="d-flex align-items-center my-4">
+            <hr class="flex-grow-1 m-0 text-muted opacity-25">
+            <span class="px-3 text-muted fs-7 font-monospace text-uppercase">or continue with</span>
+            <hr class="flex-grow-1 m-0 text-muted opacity-25">
+          </div>
+
+          <!-- Social Buttons -->
+          <div class="row g-2 mb-4">
+            <div class="col-6">
+              <button type="button" (click)="openSocialModal('Google')" class="btn btn-soft w-100 d-flex align-items-center justify-content-center gap-2 py-2 fs-7" [disabled]="loading">
+                <i class="bi bi-google text-danger"></i> Google
+              </button>
+            </div>
+            <div class="col-6">
+              <button type="button" (click)="openSocialModal('GitHub')" class="btn btn-soft w-100 d-flex align-items-center justify-content-center gap-2 py-2 fs-7" [disabled]="loading">
+                <i class="bi bi-github text-dark"></i> GitHub
+              </button>
+            </div>
+          </div>
+
+          <div class="text-center text-secondary fs-7 mt-4">
+            Already have an account?
+            <a routerLink="/login" class="text-primary fw-bold text-decoration-none ms-1">Sign in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Social OAuth Account Chooser Modal -->
+<div class="modal-backdrop-custom" [class.show]="showSocialModal" (click)="closeSocialModal()">
+  <div class="modal-dialog-custom p-4" style="max-width: 420px;" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        @if (socialProvider === 'Google') {
+          <i class="bi bi-google text-danger fs-4"></i>
+        } @else {
+          <i class="bi bi-github text-dark fs-4"></i>
+        }
+        <div>
+          <h6 class="fw-bold text-dark m-0">Sign up with {{ socialProvider }}</h6>
+          <small class="text-muted fs-8">Choose an account to continue</small>
+        </div>
+      </div>
+      <button (click)="closeSocialModal()" class="btn-close" type="button"></button>
+    </div>
+
+    <!-- Account List -->
+    <div class="mb-3">
+      <div class="text-muted fs-8 font-monospace text-uppercase fw-bold mb-2">Available Accounts</div>
+      <div class="list-group list-group-flush mb-3 border rounded-3 overflow-hidden">
+        @for (acc of (socialProvider === 'Google' ? googleAccounts : githubAccounts); track acc.email) {
+          <button
+            type="button"
+            class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-2.5 px-3 border-0 border-bottom"
+            (click)="selectSocialAccount(acc)"
+          >
+            <div class="user-avatar-badge rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center shadow-xs" style="width: 38px; height: 38px; font-size: 0.875rem;">
+              {{ acc.avatar }}
+            </div>
+            <div class="text-start overflow-hidden">
+              <div class="fw-bold text-dark fs-7 text-truncate">{{ acc.name }}</div>
+              <small class="text-muted fs-8 text-truncate d-block">{{ acc.email }}</small>
+            </div>
+          </button>
+        }
+      </div>
+
+      <!-- Or Custom Email Input Option -->
+      <div class="border-top pt-3 mt-3">
+        <label class="form-label fs-8 fw-bold text-muted text-uppercase mb-1">Or enter another email</label>
+        <div class="input-group">
+          <input
+            type="email"
+            class="form-control form-control-custom fs-7"
+            placeholder="e.g. user.name@gmail.com"
+            [(ngModel)]="customEmailInput"
+            (keydown.enter)="submitCustomSocialEmail()"
+          />
+          <button
+            type="button"
+            class="btn btn-primary-gradient fs-7 px-3"
+            (click)="submitCustomSocialEmail()"
+            [disabled]="!customEmailInput || !customEmailInput.trim()"
+          >
+            Continue
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end border-top pt-2.5">
+      <button type="button" (click)="closeSocialModal()" class="btn btn-soft fs-7">Cancel</button>
+    </div>
+  </div>
+</div>

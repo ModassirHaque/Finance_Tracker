@@ -1,0 +1,146 @@
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="app-main">
+    <app-navbar></app-navbar>
+
+    <main class="app-content">
+      <!-- Header -->
+      <div class="mb-4">
+        <small class="text-muted fs-8">Dashboard / Profile</small>
+        <h3 class="fw-extrabold text-dark m-0 tracking-tight">Profile Settings</h3>
+      </div>
+
+      <div class="row g-4">
+        <!-- Left User Summary Card -->
+        <div class="col-12 col-lg-4">
+          <div class="card-custom text-center p-4">
+            <!-- Avatar container -->
+            <div class="position-relative d-inline-block mb-3">
+              @if (avatarUrl) {
+                <img [src]="avatarUrl" alt="Avatar" class="rounded-circle object-fit-cover shadow border" width="105" height="105">
+              } @else {
+                <div class="rounded-circle bg-primary text-white display-5 fw-bold d-flex align-items-center justify-content-center mx-auto shadow" style="width: 105px; height: 105px;">
+                  {{ userInitials }}
+                </div>
+              }
+
+              <!-- Hidden File Input -->
+              <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" class="d-none">
+
+              <!-- Change Photo Camera Button -->
+              <button
+                type="button"
+                (click)="fileInput.click()"
+                class="btn btn-sm btn-primary-gradient position-absolute bottom-0 end-0 rounded-circle p-2 shadow"
+                title="Upload Profile Picture"
+              >
+                <i class="bi bi-camera-fill fs-7"></i>
+              </button>
+            </div>
+
+            @if (avatarUrl) {
+              <div>
+                <button type="button" (click)="removeAvatar()" class="btn btn-link text-danger text-decoration-none fs-8 p-0 mb-2">
+                  <i class="bi bi-trash me-1"></i> Remove Photo
+                </button>
+              </div>
+            }
+
+            <h5 class="fw-bold text-dark mb-1">{{ profileForm.get('fullName')?.value }}</h5>
+            <p class="text-muted fs-7 mb-3">{{ profileForm.get('email')?.value }}</p>
+
+            <div class="d-flex flex-column gap-2 text-start fs-7 border-top pt-3 text-secondary mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-telephone text-muted fs-6"></i>
+                <span>{{ profileForm.get('phone')?.value }}</span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-geo-alt text-muted fs-6"></i>
+                <span>{{ profileForm.get('location')?.value }}</span>
+              </div>
+            </div>
+
+            <div class="badge bg-primary-subtle text-primary fw-bold rounded-pill px-3 py-1.5 fs-8">
+              Member since May 2024
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Settings Form Panel -->
+        <div class="col-12 col-lg-8">
+          <div class="card-custom p-0 overflow-hidden">
+            <!-- Nav Tabs -->
+            <div class="border-bottom px-4 pt-3 bg-surface">
+              <ul class="nav nav-tabs border-0 gap-2">
+                <li class="nav-item">
+                  <button (click)="setTab('profile')" class="nav-link border-0 fw-bold fs-7 px-3 pb-3" [class.active]="activeTab === 'profile'">
+                    Profile
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button (click)="setTab('security')" class="nav-link border-0 fw-bold fs-7 px-3 pb-3" [class.active]="activeTab === 'security'">
+                    Security
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button (click)="setTab('preferences')" class="nav-link border-0 fw-bold fs-7 px-3 pb-3" [class.active]="activeTab === 'preferences'">
+                    Preferences
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button (click)="setTab('notifications')" class="nav-link border-0 fw-bold fs-7 px-3 pb-3" [class.active]="activeTab === 'notifications'">
+                    Notifications
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-4">
+              @if (savedSuccess) {
+                <div class="alert alert-success py-2 px-3 fs-7 mb-3 d-flex align-items-center gap-2">
+                  <i class="bi bi-check-circle-fill"></i> Profile updated successfully!
+                </div>
+              }
+
+              @if (activeTab === 'profile') {
+                <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+                  <div class="row g-3 mb-4">
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label fs-7 fw-semibold">Full Name</label>
+                      <input type="text" class="form-control form-control-custom" formControlName="fullName">
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label fs-7 fw-semibold">Email Address</label>
+                      <input type="email" class="form-control form-control-custom" formControlName="email">
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label fs-7 fw-semibold">Phone Number</label>
+                      <input type="text" class="form-control form-control-custom" formControlName="phone">
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label fs-7 fw-semibold">Location</label>
+                      <input type="text" class="form-control form-control-custom" formControlName="location">
+                    </div>
+                  </div>
+
+                  <div class="d-flex justify-content-start">
+                    <button type="submit" class="btn btn-primary-gradient fs-7 px-4 py-2">
+                      Save Changes
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <div class="py-4 text-center text-muted fs-7">
+                  <i class="bi bi-sliders fs-2 d-block mb-2 opacity-50"></i>
+                  Settings tab under active management
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

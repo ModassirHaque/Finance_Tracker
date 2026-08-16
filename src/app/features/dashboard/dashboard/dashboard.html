@@ -1,0 +1,422 @@
+<div class="app-layout">
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main Area -->
+  <div class="app-main">
+    <!-- Navbar -->
+    <app-navbar></app-navbar>
+
+    <!-- Dashboard Content -->
+    <main class="app-content">
+      <!-- Top Title & Quick Actions Bar -->
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+          <h3 class="fw-extrabold text-dark m-0 tracking-tight">Dashboard</h3>
+          <p class="text-muted fs-6 m-0">Welcome back, {{ userName }}! 👋</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2.5">
+          <!-- Period Quick Filter Bar with Single Month Calendar Control -->
+        <div class="position-relative d-inline-flex align-items-center">
+          <!-- Hidden Month Picker Input -->
+          <input
+            type="month"
+            #monthPicker
+            [(ngModel)]="selectedMonth"
+            (change)="onMonthChange($event)"
+            style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; top: 0; left: 0;"
+          >
+
+          <div class="btn-group">
+            <!-- Main Button: Opens Month Calendar directly -->
+            <button
+              (click)="openMonthPicker(monthPicker)"
+              class="btn btn-soft border fs-7 d-flex align-items-center gap-2"
+              type="button"
+              title="Click to choose month from calendar"
+            >
+              <i class="bi bi-calendar3 text-primary"></i>
+              <span class="fw-semibold">{{ selectedPeriod }}</span>
+            </button>
+
+            <!-- Dropdown Chevron Split Toggle: For quick preset periods -->
+            <button
+              type="button"
+              class="btn btn-soft border fs-7 dropdown-toggle dropdown-toggle-split px-2"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              title="Filter by preset period"
+            >
+              <span class="visually-hidden">Toggle Dropdown</span>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li>
+                <a class="dropdown-item fs-7 text-primary fw-bold" (click)="openMonthPicker(monthPicker)" href="javascript:void(0)">
+                  <i class="bi bi-calendar-event me-1.5"></i> Open Month Calendar...
+                </a>
+              </li>
+              <li><hr class="dropdown-divider my-1"></li>
+              <li><a class="dropdown-item fs-7" (click)="selectPeriod('This Week')" href="javascript:void(0)" [class.active]="selectedPeriod === 'This Week'">This Week</a></li>
+              <li><a class="dropdown-item fs-7" (click)="selectPeriod('This Month')" href="javascript:void(0)" [class.active]="selectedPeriod === 'This Month'">This Month</a></li>
+              <li><a class="dropdown-item fs-7" (click)="selectPeriod('This Quarter')" href="javascript:void(0)" [class.active]="selectedPeriod === 'This Quarter'">This Quarter</a></li>
+              <li><a class="dropdown-item fs-7" (click)="selectPeriod('This Year')" href="javascript:void(0)" [class.active]="selectedPeriod === 'This Year'">This Year</a></li>
+              <li><a class="dropdown-item fs-7" (click)="selectPeriod('All Time')" href="javascript:void(0)" [class.active]="selectedPeriod === 'All Time'">All Time</a></li>
+            </ul>
+          </div>
+        </div>
+
+          <!-- Export Button -->
+          <button (click)="exportCSV()" class="btn btn-soft d-flex align-items-center gap-2 fs-7" title="Export CSV Summary">
+            <i class="bi bi-download"></i> Export
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Key Stat Metrics Row -->
+      <div class="row g-3 mb-4">
+        <!-- Total Balance -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card">
+            <div>
+              <div class="stat-title">Total Balance</div>
+              <div class="stat-value">₹ {{ dashboardData.totalBalance | number:'1.2-2' }}</div>
+            </div>
+            <div>
+              <span class="stat-badge up">
+                <i class="bi bi-arrow-up-short"></i> +12.5%
+              </span>
+              <span class="text-muted ms-1 fs-8">from last month</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Income -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card">
+            <div>
+              <div class="stat-title">Monthly Income</div>
+              <div class="stat-value">₹ {{ dashboardData.monthlyIncome | number:'1.2-2' }}</div>
+            </div>
+            <div>
+              <span class="stat-badge up">
+                <i class="bi bi-arrow-up-short"></i> +8.2%
+              </span>
+              <span class="text-muted ms-1 fs-8">from last month</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Expense -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card">
+            <div>
+              <div class="stat-title">Monthly Expense</div>
+              <div class="stat-value">₹ {{ dashboardData.monthlyExpense | number:'1.2-2' }}</div>
+            </div>
+            <div>
+              <span class="stat-badge down">
+                <i class="bi bi-arrow-up-short"></i> +3.1%
+              </span>
+              <span class="text-muted ms-1 fs-8">from last month</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Savings -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card">
+            <div>
+              <div class="stat-title">Savings</div>
+              <div class="stat-value">₹ {{ dashboardData.savings | number:'1.2-2' }}</div>
+            </div>
+            <div>
+              <span class="stat-badge purple">
+                <i class="bi bi-arrow-up-short"></i> +15.2%
+              </span>
+              <span class="text-muted ms-1 fs-8">from last month</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts & Budget Row -->
+      <div class="row g-3 mb-4">
+        <!-- Income vs Expense Bar Chart -->
+        <div class="col-12 col-lg-5">
+          <div class="card-custom h-100 d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <h6 class="fw-bold text-dark m-0">Income vs Expense</h6>
+            </div>
+            <div class="flex-grow-1 position-relative" style="min-height: 220px;">
+              <canvas #incomeExpenseCanvas></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expense by Category Doughnut Chart -->
+        <div class="col-12 col-lg-4">
+          <div class="card-custom h-100 d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <h6 class="fw-bold text-dark m-0">Expense by Category</h6>
+            </div>
+            <div class="row align-items-center flex-grow-1">
+              <div class="col-6 position-relative" style="height: 180px;">
+                <canvas #categoryDoughnutCanvas></canvas>
+                <div class="position-absolute top-50 start-50 translate-middle text-center">
+                  <div class="fw-bold fs-7">₹ {{ dashboardData.monthlyExpense | number:'1.0-0' }}</div>
+                  <small class="text-muted fs-8">Total</small>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="d-flex flex-column gap-1.5 fs-8">
+                  @for (cat of categoryBreakdown; track cat.name) {
+                    <div class="d-flex align-items-center justify-content-between">
+                      <span class="d-flex align-items-center gap-1.5 text-secondary">
+                        <span class="rounded-circle d-inline-block" [style.background-color]="cat.color" style="width: 8px; height: 8px;"></span>
+                        {{ cat.name }}
+                      </span>
+                      <span class="fw-bold text-dark">{{ cat.percentage }}%</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Budget Overview Ring Card -->
+        <div class="col-12 col-lg-3">
+          <div class="card-custom h-100 d-flex flex-column text-center justify-content-between">
+            <h6 class="fw-bold text-dark m-0 text-start">Budget Overview</h6>
+
+            <div class="position-relative mx-auto my-3" style="width: 140px; height: 140px;">
+              <canvas #budgetOverviewCanvas></canvas>
+              <div class="position-absolute top-50 start-50 translate-middle">
+                <div class="display-6 fw-extrabold text-dark lh-1" style="font-size: 1.75rem;">{{ dashboardData.budgetUsedPercentage }}%</div>
+                <small class="text-muted fs-8">of budget used</small>
+              </div>
+            </div>
+
+            <div>
+              <div class="fw-bold text-dark fs-7">₹ {{ dashboardData.monthlyExpense | number:'1.2-2' }} / ₹ {{ dashboardData.totalBudget | number:'1.2-2' }}</div>
+              <small class="text-muted fs-8 d-block mb-3">Total Budget</small>
+              <a routerLink="/budgets" class="btn btn-soft w-100 fs-7 py-2">View Budget</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions & Upcoming Bills Row -->
+      <div class="row g-3">
+        <!-- Recent Transactions -->
+        <div class="col-12 col-lg-8">
+          <div class="card-custom h-100 p-0 overflow-hidden">
+            <div class="d-flex align-items-center justify-content-between p-3.5 px-4 border-bottom">
+              <h6 class="fw-bold text-dark m-0">Recent Transactions</h6>
+              <a routerLink="/transactions" class="text-primary fw-bold fs-7 text-decoration-none">View All</a>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-custom align-middle mb-0">
+                <tbody>
+                  @for (tx of dashboardData.recentTransactions; track tx.id) {
+                    <tr>
+                      <td width="50">
+                        <div class="icon-box {{ tx.iconBg }}">
+                          <i class="bi {{ tx.icon }}"></i>
+                        </div>
+                      </td>
+                      <td>
+                        <div class="fw-bold text-dark fs-7">{{ tx.title }}</div>
+                        <small class="text-muted fs-8">{{ tx.category }}</small>
+                      </td>
+                      <td class="text-center text-muted fs-8">
+                        {{ tx.date }}
+                      </td>
+                      <td class="text-end fw-bold fs-7">
+                        <span [class.text-success]="tx.amount > 0" [class.text-danger]="tx.amount < 0">
+                          {{ tx.amount > 0 ? '+' : '' }}₹ {{ tx.amount | number:'1.2-2' }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upcoming Bills & Reminders -->
+        <div class="col-12 col-lg-4">
+          <div class="card-custom h-100 d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <h6 class="fw-bold text-dark m-0">Upcoming Bills</h6>
+              <span class="badge bg-primary-subtle text-primary rounded-pill fs-8">
+                {{ dashboardData.upcomingBills.length }} Due
+              </span>
+            </div>
+
+            <div class="d-flex flex-column gap-3 flex-grow-1 justify-content-center">
+              @for (bill of dashboardData.upcomingBills; track bill.id) {
+                <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-surface border hover-shadow transition-all">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="icon-box icon-box-primary">
+                      <i class="bi {{ bill.icon }}"></i>
+                    </div>
+                    <div>
+                      <div class="fw-bold text-dark fs-7">{{ bill.title }}</div>
+                      <small class="text-danger fw-semibold fs-8">{{ bill.dueDate }}</small>
+                    </div>
+                  </div>
+                  <div class="text-end">
+                    <div class="fw-bold text-dark fs-7 mb-1">₹ {{ bill.amount | number:'1.2-2' }}</div>
+                    <button (click)="openPaymentModal(bill)" class="btn btn-sm btn-primary-gradient fs-8 px-2.5 py-0.5" title="Pay this bill now">
+                      <i class="bi bi-credit-card me-1"></i> Pay
+                    </button>
+                  </div>
+                </div>
+              } @empty {
+                <div class="text-center py-4 text-muted fs-7">
+                  <i class="bi bi-check-circle-fill text-success fs-3 mb-2 d-block"></i>
+                  All bills are fully paid up for this period!
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Interactive Bill Payment Gateway Modal -->
+<div class="modal-backdrop-custom" [class.show]="showPaymentModal" (click)="closePaymentModal()">
+  <div class="modal-dialog-custom p-4" style="max-width: 460px;" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <div class="icon-box icon-box-primary fs-5">
+          <i class="bi {{ selectedBillToPay?.icon || 'bi-credit-card' }}"></i>
+        </div>
+        <div>
+          <h6 class="fw-bold text-dark m-0">Pay {{ selectedBillToPay?.title }}</h6>
+          <small class="text-muted fs-8">{{ selectedBillToPay?.dueDate }}</small>
+        </div>
+      </div>
+      <button (click)="closePaymentModal()" class="btn-close" type="button" [disabled]="processingPayment"></button>
+    </div>
+
+    <!-- Bill Amount Summary Card -->
+    <div class="bg-primary-subtle text-primary p-3 rounded-3 mb-3 d-flex align-items-center justify-content-between">
+      <div>
+        <small class="text-uppercase font-monospace fw-bold fs-8 opacity-75">Total Amount Due</small>
+        <div class="fs-4 fw-extrabold text-primary lh-1 mt-1">₹ {{ selectedBillToPay?.amount | number:'1.2-2' }}</div>
+      </div>
+      <i class="bi bi-shield-check fs-2 opacity-50"></i>
+    </div>
+
+    <!-- Payment Method Options -->
+    <div class="mb-3">
+      <label class="form-label fs-8 fw-bold text-muted text-uppercase mb-2">Select Payment Method</label>
+      <div class="row g-2 mb-3">
+        <div class="col-4">
+          <button
+            type="button"
+            class="btn btn-outline-primary w-100 py-2 fs-8 d-flex flex-column align-items-center justify-content-center gap-1"
+            [class.active]="selectedPaymentMethod === 'CARD'"
+            (click)="selectedPaymentMethod = 'CARD'"
+          >
+            <i class="bi bi-credit-card-2-front fs-5"></i>
+            <span>Card</span>
+          </button>
+        </div>
+        <div class="col-4">
+          <button
+            type="button"
+            class="btn btn-outline-primary w-100 py-2 fs-8 d-flex flex-column align-items-center justify-content-center gap-1"
+            [class.active]="selectedPaymentMethod === 'UPI'"
+            (click)="selectedPaymentMethod = 'UPI'"
+          >
+            <i class="bi bi-qr-code-scan fs-5"></i>
+            <span>UPI / QR</span>
+          </button>
+        </div>
+        <div class="col-4">
+          <button
+            type="button"
+            class="btn btn-outline-primary w-100 py-2 fs-8 d-flex flex-column align-items-center justify-content-center gap-1"
+            [class.active]="selectedPaymentMethod === 'NETBANKING'"
+            (click)="selectedPaymentMethod = 'NETBANKING'"
+          >
+            <i class="bi bi-bank fs-5"></i>
+            <span>NetBank</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card Details Form -->
+      @if (selectedPaymentMethod === 'CARD') {
+        <div class="border p-3 rounded-3 bg-surface mb-3">
+          <div class="mb-2">
+            <label class="form-label fs-8 fw-semibold text-secondary mb-1">Card Number</label>
+            <input type="text" class="form-control form-control-custom fs-7" [(ngModel)]="cardForm.cardNumber" placeholder="4532 •••• •••• 8921">
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label fs-8 fw-semibold text-secondary mb-1">Expiry Date</label>
+              <input type="text" class="form-control form-control-custom fs-7" [(ngModel)]="cardForm.expiry" placeholder="MM/YY">
+            </div>
+            <div class="col-6">
+              <label class="form-label fs-8 fw-semibold text-secondary mb-1">CVV</label>
+              <input type="password" class="form-control form-control-custom fs-7" [(ngModel)]="cardForm.cvv" placeholder="•••">
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- UPI Form -->
+      @if (selectedPaymentMethod === 'UPI') {
+        <div class="border p-3 rounded-3 bg-surface mb-3 text-center">
+          <i class="bi bi-qr-code fs-1 text-primary mb-2 d-block"></i>
+          <small class="text-muted fs-8 d-block mb-2">Scan & Pay using GPay, PhonePe, Paytm, or enter UPI ID</small>
+          <input type="text" class="form-control form-control-custom fs-7 text-center" [(ngModel)]="upiId" placeholder="username@upi">
+        </div>
+      }
+
+      <!-- Net Banking -->
+      @if (selectedPaymentMethod === 'NETBANKING') {
+        <div class="border p-3 rounded-3 bg-surface mb-3">
+          <label class="form-label fs-8 fw-semibold text-secondary mb-1">Select Bank</label>
+          <select class="form-select form-control-custom fs-7">
+            <option>HDFC Bank</option>
+            <option>State Bank of India (SBI)</option>
+            <option>ICICI Bank</option>
+            <option>Axis Bank</option>
+            <option>Kotak Mahindra Bank</option>
+          </select>
+        </div>
+      }
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex align-items-center justify-content-between border-top pt-3">
+      <button type="button" (click)="closePaymentModal()" class="btn btn-soft fs-7" [disabled]="processingPayment">Cancel</button>
+      <button
+        type="button"
+        (click)="processBillPayment()"
+        class="btn btn-primary-gradient fs-7 px-4 py-2"
+        [disabled]="processingPayment"
+      >
+        @if (processingPayment) {
+          <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+          Processing Payment...
+        } @else {
+          <i class="bi bi-lock-fill me-1"></i> Pay ₹ {{ selectedBillToPay?.amount | number:'1.2-2' }}
+        }
+      </button>
+    </div>
+  </div>
+</div>
+

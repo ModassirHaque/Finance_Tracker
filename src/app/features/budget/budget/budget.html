@@ -1,0 +1,177 @@
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="app-main">
+    <app-navbar></app-navbar>
+
+    <main class="app-content">
+      <!-- Header -->
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+          <small class="text-muted fs-8">Dashboard / Budgets</small>
+          <h3 class="fw-extrabold text-dark m-0 tracking-tight">Budgets</h3>
+        </div>
+
+        <button (click)="openAddModal()" class="btn btn-primary-gradient fs-7 px-3.5 py-2">
+          <i class="bi bi-plus-lg"></i> Add Budget
+        </button>
+      </div>
+
+      <!-- Overview & Category Progress Row -->
+      <div class="row g-3 mb-4">
+        <!-- Overall Budget Progress Card -->
+        <div class="col-12 col-lg-5">
+          <div class="card-custom h-100 d-flex flex-column justify-content-between text-center">
+            <h6 class="fw-bold text-dark m-0 text-start">Overall Budget Progress</h6>
+
+            <div class="position-relative mx-auto my-4" style="width: 170px; height: 170px;">
+              <canvas #overallBudgetCanvas></canvas>
+              <div class="position-absolute top-50 start-50 translate-middle">
+                <div class="display-5 fw-extrabold text-dark lh-1" style="font-size: 2.25rem;">{{ overallPercentage }}%</div>
+                <small class="text-muted fs-8">of budget used</small>
+              </div>
+            </div>
+
+            <div>
+              <div class="fw-extrabold text-dark fs-5 mb-1">₹ {{ overallSpent | number:'1.2-2' }} / ₹ {{ overallTotal | number:'1.2-2' }}</div>
+              <small class="text-muted fs-7 d-block mb-3">Total Budget</small>
+
+              <div class="d-flex justify-content-center gap-4 fs-7 border-top pt-3">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="rounded-circle d-inline-block bg-primary" style="width: 10px; height: 10px;"></span>
+                  <span class="text-muted">Spent:</span>
+                  <span class="fw-bold text-dark">₹ {{ overallSpent | number:'1.2-2' }}</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="rounded-circle d-inline-block bg-secondary-subtle" style="width: 10px; height: 10px;"></span>
+                  <span class="text-muted">Remaining:</span>
+                  <span class="fw-bold text-dark">₹ {{ (overallTotal - overallSpent) | number:'1.2-2' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Budget by Category Progress List -->
+        <div class="col-12 col-lg-7">
+          <div class="card-custom h-100 d-flex flex-column">
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-3">
+              <h6 class="fw-bold text-dark m-0">Budget by Category</h6>
+              
+              <!-- Search & Status Filter toolbar -->
+              <div class="d-flex align-items-center gap-2">
+                <div class="search-input-wrapper" style="width: 170px;">
+                  <i class="bi bi-search"></i>
+                  <input
+                    type="text"
+                    class="form-control form-control-custom py-1 fs-8"
+                    placeholder="Search category..."
+                    [(ngModel)]="searchQuery"
+                    (input)="applyFilters()"
+                  />
+                </div>
+
+                <select class="form-select form-control-custom py-1 fs-8" style="width: 140px;" [(ngModel)]="statusFilter" (change)="applyFilters()">
+                  <option value="ALL">All Statuses</option>
+                  <option value="HEALTHY">Healthy (<80%)</option>
+                  <option value="WARNING">Near Limit (80-99%)</option>
+                  <option value="OVER_BUDGET">Over Budget (100%+)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="d-flex flex-column gap-3 flex-grow-1 justify-content-center">
+              @for (b of filteredBudgets; track b.id) {
+                <div>
+                  <div class="d-flex align-items-center justify-content-between mb-1 fs-7">
+                    <span class="fw-bold text-dark">{{ b.category }}</span>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="text-muted fs-8">₹ {{ b.spent }} / ₹ {{ b.total }}</span>
+                      <span class="fw-bold" [style.color]="b.percentage > 85 ? 'var(--danger)' : 'var(--primary)'">{{ b.percentage }}%</span>
+                    </div>
+                  </div>
+
+                  <div class="progress-custom">
+                    <div
+                      class="progress-bar-custom"
+                      [style.width.%]="b.percentage > 100 ? 100 : b.percentage"
+                      [style.background-color]="b.percentage > 85 ? 'var(--danger)' : b.color"
+                    ></div>
+                  </div>
+                </div>
+              } @empty {
+                <div class="text-center py-4 text-muted fs-7">
+                  <i class="bi bi-pie-chart fs-2 mb-2 d-block opacity-50"></i>
+                  No budgets match your filter criteria
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Budget Alerts Section -->
+      <div class="card-custom">
+        <h6 class="fw-bold text-dark mb-3">Budget Alerts</h6>
+
+        <div class="d-flex flex-column gap-2.5">
+          @for (alert of alerts; track alert.id) {
+            <div class="d-flex align-items-center justify-content-between p-3 rounded-3 border"
+                 [class.bg-warning-subtle]="alert.type === 'warning'"
+                 [class.bg-danger-subtle]="alert.type === 'danger'"
+                 [class.bg-info-subtle]="alert.type === 'info'"
+            >
+              <div class="d-flex align-items-center gap-2.5">
+                <i class="bi {{ alert.icon }} fs-5"
+                   [class.text-warning]="alert.type === 'warning'"
+                   [class.text-danger]="alert.type === 'danger'"
+                   [class.text-info]="alert.type === 'info'"
+                ></i>
+                <span class="fw-semibold fs-7 text-dark">{{ alert.text }}</span>
+              </div>
+              <small class="text-muted fs-8">{{ alert.time }}</small>
+            </div>
+          }
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop-custom" [class.show]="showModal" (click)="closeModal()">
+  <div class="modal-dialog-custom p-4" (click)="$event.stopPropagation()">
+    <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+      <h5 class="fw-bold text-dark m-0">Set New Category Budget</h5>
+      <button (click)="closeModal()" class="btn-close" type="button"></button>
+    </div>
+
+    <form [formGroup]="budgetForm" (ngSubmit)="saveBudget()">
+      <div class="row g-3 mb-4">
+        <div class="col-12">
+          <label class="form-label fs-7 fw-semibold">Budget Name</label>
+          <input type="text" class="form-control form-control-custom" placeholder="e.g. Travel Budget" formControlName="name">
+        </div>
+        <div class="col-6">
+          <label class="form-label fs-7 fw-semibold">Category</label>
+          <select class="form-select form-control-custom" formControlName="categoryName">
+            <option value="Food & Dining">Food & Dining</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Transport">Transport</option>
+            <option value="Bills & Utilities">Bills & Utilities</option>
+            <option value="Entertainment">Entertainment</option>
+          </select>
+        </div>
+        <div class="col-6">
+          <label class="form-label fs-7 fw-semibold">Maximum Amount (₹)</label>
+          <input type="number" class="form-control form-control-custom" placeholder="500.00" formControlName="amount">
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" (click)="closeModal()" class="btn btn-soft fs-7">Cancel</button>
+        <button type="submit" class="btn btn-primary-gradient fs-7">Save Budget Target</button>
+      </div>
+    </form>
+  </div>
+</div>
